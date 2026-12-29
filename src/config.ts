@@ -28,7 +28,6 @@ export const jwtSecret =
 export const leanWebhookSecret = process.env.LEAN_WEBHOOK_SECRET || "";
 
 export const apiV1 = process.env.API_V1 || "";
-console.log(process.env);
 
 export const mail = {
   host: process.env.SMTP_MAIL_HOST || "",
