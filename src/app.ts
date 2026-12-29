@@ -6,6 +6,7 @@ import conversationRouter from "./routes/conversation";
 import messageRouter from "./routes/message";
 import approvalSubmissionRouter from "./routes/approvalSubmission";
 import leanWebhookRouter from "./routes/leanWebhook";
+import contractGeneratorRouter from "./routes/contractGenerator";
 import { isReno } from "./middleware/auth";
 import Logger from "./utils/logger";
 import { errorDetails } from "./utils/errorDetails";
@@ -32,6 +33,7 @@ app.get("/", (req: Request, res: Response, _next: NextFunction) => {
 app.use("/conversation", conversationRouter);
 app.use("/messages", messageRouter);
 app.use("/approval-submissions", approvalSubmissionRouter);
+app.use("/contract-generator", contractGeneratorRouter);
 app.get("/health", isReno, (_req: Request, res: Response) => {
   return res.json({
     error: null,
