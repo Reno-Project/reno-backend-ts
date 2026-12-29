@@ -12,6 +12,7 @@ const swaggerDefinition = {
     { name: "Messages" },
     { name: "Approval Submissions" },
     { name: "Webhooks" },
+    { name: "Contract Generator" },
   ],
   components: {
     securitySchemes: {
@@ -597,6 +598,91 @@ const swaggerDefinition = {
           201: { description: "Created" },
           403: { description: "Forbidden" },
           404: { description: "Not found" },
+        },
+      },
+    },
+    "/contract-generator/template": {
+      get: {
+        summary: "Homeowner service contract text for the individual and business variants",
+        tags: ["Contract Generator"],
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: {
+            description: "Contract blocks per homeowner type",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ApiResponse" },
+              },
+            },
+          },
+          403: { description: "Forbidden" },
+        },
+      },
+    },
+    "/contract-generator/pdf": {
+      post: {
+        summary: "Build the homeowner service contract PDF",
+        tags: ["Contract Generator"],
+        security: [{ bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["type", "fields", "payments"],
+                properties: {
+                  type: { type: "string", enum: ["individual", "business"] },
+                  fields: {
+                    type: "object",
+                    required: [
+                      "contract_date",
+                      "project_name",
+                      "primary_owner_name",
+                      "primary_owner_country",
+                      "primary_owner_national_id",
+                      "total_amount",
+                      "downpayment_percent",
+                      "months",
+                    ],
+                    properties: {
+                      contract_date: { type: "string", format: "date" },
+                      project_name: { type: "string" },
+                      business_name: { type: "string", description: "Required for business" },
+                      trn_number: { type: "string", description: "Commercial license number, required for business" },
+                      primary_owner_name: { type: "string" },
+                      primary_owner_country: { type: "string" },
+                      primary_owner_national_id: { type: "string" },
+                      total_amount: { type: "number" },
+                      downpayment_percent: { type: "number", minimum: 0, maximum: 100 },
+                      months: { type: "integer", minimum: 0, maximum: 120 },
+                    },
+                  },
+                  payments: {
+                    type: "array",
+                    minItems: 1,
+                    items: {
+                      type: "object",
+                      required: ["name", "amount"],
+                      properties: {
+                        name: { type: "string" },
+                        due_date: { type: "string", format: "date", nullable: true },
+                        amount: { type: "number", minimum: 0 },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: "Contract PDF",
+            content: { "application/pdf": { schema: { type: "string", format: "binary" } } },
+          },
+          400: { description: "Validation failed; error.details lists { field, message }" },
+          403: { description: "Forbidden" },
         },
       },
     },
